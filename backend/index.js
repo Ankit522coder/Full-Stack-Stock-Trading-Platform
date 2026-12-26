@@ -30,6 +30,14 @@ const allowedOrigins = [
 
 const app = express();
 
+app.get("/health", (req, res) => {
+  const databaseConnected = mongoose.connection.readyState === 1;
+  return res.status(databaseConnected ? 200 : 503).json({
+    status: databaseConnected ? "ok" : "unavailable",
+    database: databaseConnected ? "connected" : "disconnected",
+  });
+});
+
 app.use((req, res, next) => {
   console.log(`[${new Date().toISOString()}] ${req.method} ${req.originalUrl}`);
   next();
@@ -124,8 +132,11 @@ const startServer = async () => {
   try {
     await mongoose.connect(url);
     console.log("MongoDB connected");
-    app.listen(PORT, () => {
+    app.listen(PORT, "0.0.0.0", () => {
       console.log(`App started on port ${PORT}`);
+    }).on("error", (error) => {
+      console.error("Failed to start server:", error.message);
+      process.exit(1);
     });
   } catch (error) {
     console.error("Failed to start server:", error.message);

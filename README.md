@@ -13,6 +13,11 @@ before deploying so the dashboard can reach the same authenticated API session:
   `DASHBOARD_URL=https://zerodha-dashboard-xi.vercel.app`. Keep `MONGO_URL` and
   `TOKEN_KEY` configured as well.
 
+The API listens on Render's `PORT` and accepts requests from the configured
+frontend origins. Set Render's health check path to `/health`; requesting
+`https://zerodha-backend-lp6r.onrender.com/health` returns the API and database
+status.
+
 Rebuild both Vercel projects and restart the Render service after changing
 environment variables. Local development continues to use ports 3000, 3001,
 and 3002 when no deployment variables are set.
